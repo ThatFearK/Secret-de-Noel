@@ -233,7 +233,7 @@ function checkScratch() {
     if(pixels[i] < 50) clear++;
   }
 
-  if(clear / (total / 10) > 0.30) {
+  if(clear / (total / 10) > 0.70) {
     canvas.style.display = "none";
     giftLink.href = LIEN_CADEAU;
     giftLink.removeAttribute("tabindex");
