@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le secret de Noël 🎄</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  font-family: Georgia, serif;
+  color: white;
+  text-align: center;
+  background:
+    linear-gradient(#102c43aa,#102c43cc),
+    url("https://images.unsplash.com/photo-1517299321609-52687d1bc55a?w=1600")
+    center/cover fixed;
+}
+.card {
+  width: min(100%, 520px);
+  padding: 28px 20px;
+  border: 1px solid #ffffff66;
+  border-radius: 22px;
+  background: #102c43df;
+  box-shadow: 0 15px 50px #0008;
+}
+h1 { font-size: 34px; margin: 5px 0 12px; }
+p { line-height: 1.6; }
+#countdown {
+  font-size: 23px;
+  font-weight: bold;
+  color: #ffe4a3;
+  margin: 20px 0;
+}
+.window {
+  position: relative;
+  height: 260px;
+  overflow: hidden;
+  border: 7px solid #d5e8ee;
+  border-radius: 12px;
+  background: linear-gradient(140deg,#d9edf1,#91b9c9);
+  touch-action: none;
+}
+.message {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 15px;
+  color: #17364b;
+  background: radial-gradient(circle,#fff 0%,#dceef2 75%);
+}
+.message h2 { font-size: 27px; }
+.message a {
+  display: inline-block;
+  padding: 14px 22px;
+  background: #a52e38;
+  color: white;
+  text-decoration: none;
+  border-radius: 30px;
+  font-size: 17px;
+  margin-top: 12px;
+}
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+.hint { color: #e8f4f7; font-style: italic; }
+footer { margin-top: 22px; font-size: 13px; color: #c9dce4; }
+.snow {
+  position: fixed;
+  top: -20px;
+  color: white;
+  pointer-events: none;
+  animation: fall linear infinite;
+}
+@keyframes fall {
+  to { transform: translateY(110vh) rotate(360deg); }
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div style="font-size:38px">🎄 ❄️ 🎁</div>
+  <h1>Le secret de Noël</h1>
+  <p>Un cadeau se cache derrière cette fenêtre givrée...</p>
+  <p>Mais patience ! Il faudra attendre le réveillon.</p>
+
+  <div id="countdown"></div>
+
+  <p class="hint" id="instruction">
+    Le 24 décembre, gratte doucement la glace avec ton doigt
+    ou ta souris pour découvrir ton cadeau...
+  </p>
+
+  <div class="window" id="window">
+    <div class="message" id="message">
+      <h2 id="revealTitle">🎅 Joyeux Noël !</h2>
+      <p id="revealText">Ton cadeau t'attend !</p>
+      <a id="giftLink" href="#" target="_blank" rel="noopener">
+        🎁 Découvrir mon cadeau
+      </a>
+    </div>
+    <canvas id="scratch"></canvas>
+  </div>
+
+  <footer>✨ Un peu de magie pour ce Noël 2026 ✨</footer>
+</div>
+
+<script>
+// ======================================
+// PERSONNALISATION : AJOUTE TON LIEN ICI
+// ======================================
+const LIEN_CADEAU = "./Paroles%20INSANITY.docx";
+
+// Réveillon : 24 décembre 2026 à 20h (France)
+const DATE_NOEL = new Date("2026-12-24T20:00:00+01:00");
+
+const countdown = document.getElementById("countdown");
+const instruction = document.getElementById("instruction");
+const canvas = document.getElementById("scratch");
+const ctx = canvas.getContext("2d");
+const giftLink = document.getElementById("giftLink");
+const revealTitle = document.getElementById("revealTitle");
+const revealText = document.getElementById("revealText");
+
+giftLink.removeAttribute("href");
+giftLink.setAttribute("download", "Paroles INSANITY.docx");
+giftLink.setAttribute("tabindex", "-1");
+
+let unlocked = false;
+let scratched = false;
+
+function updateClock() {
+  const remaining = DATE_NOEL - Date.now();
+
+  if (remaining <= 0) {
+    unlocked = true;
+    countdown.textContent = "🎄 C'est l'heure du cadeau !";
+    instruction.textContent =
+      "La magie de Noël est arrivée ! Gratte la glace !";
+    return;
+  }
+
+  const days = Math.floor(remaining / 86400000);
+  const hours = Math.floor(remaining / 3600000) % 24;
+  const minutes = Math.floor(remaining / 60000) % 60;
+  const seconds = Math.floor(remaining / 1000) % 60;
+
+  countdown.textContent =
+    `${days} j ${hours} h ${minutes} min ${seconds} s`;
+
+  instruction.textContent =
+    "Encore un peu de patience... Le cadeau est bien au chaud !";
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+
+// Préparation du givre
+function setupCanvas() {
+  if (canvas.style.display === "none") return;
+  const rect = canvas.getBoundingClientRect();
+  const ratio = window.devicePixelRatio || 1;
+
+  canvas.width = rect.width * ratio;
+  canvas.height = rect.height * ratio;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+  const gradient = ctx.createLinearGradient(0,0,rect.width,rect.height);
+  gradient.addColorStop(0, "#eaf7fa");
+  gradient.addColorStop(0.5, "#a9cbd8");
+  gradient.addColorStop(1, "#e5f4f7");
+
+  ctx.globalCompositeOperation = "source-over";
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0,0,rect.width,rect.height);
+
+  // Petits cristaux de glace
+  for(let i=0;i<500;i++){
+    ctx.fillStyle = `rgba(255,255,255,${Math.random()*0.8})`;
+    ctx.beginPath();
+    ctx.arc(
+      Math.random()*rect.width,
+      Math.random()*rect.height,
+      Math.random()*2.5,
+      0, Math.PI*2
+    );
+    ctx.fill();
+  }
+}
+
+setupCanvas();
+window.addEventListener("resize", setupCanvas);
+
+function scratch(e) {
+  if (!unlocked) return;
+
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+
+  ctx.globalCompositeOperation = "destination-out";
+  ctx.beginPath();
+  ctx.arc(x,y,25,0,Math.PI*2);
+  ctx.fill();
+
+  scratched = true;
+  checkScratch();
+}
+
+function checkScratch() {
+  const pixels = ctx.getImageData(
+    0,0,canvas.width,canvas.height
+  ).data;
+
+  let clear = 0;
+  const total = pixels.length / 4;
+
+  for(let i=3;i<pixels.length;i+=40){
+    if(pixels[i] < 50) clear++;
+  }
+
+  if(clear / (total / 10) > 0.30) {
+    canvas.style.display = "none";
+    giftLink.href = LIEN_CADEAU;
+    giftLink.removeAttribute("tabindex");
+    revealTitle.textContent = "❤️ Joyeux Noël !";
+    revealText.textContent =
+      "La magie a opéré... Voici ton cadeau !";
+    instruction.textContent =
+      "Tu as découvert ton cadeau ! Profites-en bien ❤️";
+  }
+}
+
+canvas.addEventListener("pointerdown", e => {
+  if (!unlocked) return;
+  canvas.setPointerCapture(e.pointerId);
+  scratch(e);
+});
+
+canvas.addEventListener("pointermove", e => {
+  if (e.buttons > 0 || e.pointerType === "touch") {
+    scratch(e);
+  }
+});
+
+// Ne pas autoriser le grattage avant Noël
+canvas.addEventListener("pointerdown", e => {
+  if (!unlocked) {
+    instruction.textContent =
+      "🎅 Encore un peu de patience ! Rendez-vous le 24 décembre à 20 h.";
+  }
+});
+
+// Neige animée
+for(let i=0;i<35;i++){
+  const flake = document.createElement("div");
+  flake.className = "snow";
+  flake.textContent = "❄";
+  flake.style.left = Math.random()*100+"vw";
+  flake.style.animationDuration = (5+Math.random()*10)+"s";
+  flake.style.animationDelay = (-Math.random()*12)+"s";
+  flake.style.fontSize = (10+Math.random()*15)+"px";
+  document.body.appendChild(flake);
+}
+</script>
+</body>
+</html>
